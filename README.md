@@ -1,7 +1,7 @@
 # 🧺 Lavadora Inteligente con Lógica Difusa
 
-[![CI - Fuzzy Washer](https://github.com/YOUR_USERNAME/fuzzy-washing-machine/actions/workflows/ci.yml/badge.svg)](https://github.com/YOUR_USERNAME/fuzzy-washing-machine/actions/workflows/ci.yml)
-[![GitHub Pages](https://img.shields.io/badge/demo-live-brightgreen)](https://YOUR_USERNAME.github.io/fuzzy-washing-machine/)
+[![CI - Fuzzy Washer](https://github.com/JHERRERAQU/FuzzyWash/actions/workflows/ci.yml/badge.svg)](https://github.com/JHERRERAQU/FuzzyWash/actions/workflows/ci.yml)
+[![GitHub Pages](https://img.shields.io/badge/demo-live-brightgreen)](https://JHERRERAQU.github.io/FuzzyWash/)
 
 > 🎓 **Proyecto Pedagógico** - Simulador educativo de una lavadora inteligente controlada mediante lógica difusa.
 
@@ -29,7 +29,7 @@
 
 ## 🚀 Demo en Vivo
 
-👉 **[Ver Demo](https://YOUR_USERNAME.github.io/fuzzy-washing-machine/)**
+👉 **[Ver Demo](https://JHERRERAQU.github.io/FuzzyWash/)**
 
 ## 📁 Estructura del Proyecto
 
@@ -57,8 +57,8 @@ Este proyecto no requiere instalación ni dependencias. Simplemente:
 
 1. **Clona el repositorio**
    ```bash
-   git clone https://github.com/YOUR_USERNAME/fuzzy-washing-machine.git
-   cd fuzzy-washing-machine
+   git clone https://github.com/JHERRERAQU/FuzzyWash.git
+   cd FuzzyWash
    ```
 
 2. **Abre el archivo en tu navegador**
