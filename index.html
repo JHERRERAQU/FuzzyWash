@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🧺 Lavadora Inteligente con Lógica Difusa | Proyecto Pedagógico</title>
+    <meta name="description" content="Simulador educativo de una lavadora inteligente controlada mediante lógica difusa. Aprende sobre sistemas de control difuso de manera interactiva.">
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    
+    <!-- Styles -->
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <!-- ═══════════════════════════════════════════════════════════════════════════ -->
+    <!-- HEADER -->
+    <!-- ═══════════════════════════════════════════════════════════════════════════ -->
+    <header class="main-header">
+        <div class="header-content">
+            <div class="logo">
+                <span class="logo-icon">🧺</span>
+                <div class="logo-text">
+                    <h1>FuzzyWash</h1>
+                    <span class="tagline">Sistema de Control Difuso</span>
+                </div>
+            </div>
+            <nav class="header-nav">
+                <button id="learn-more" class="btn-learn">
+                    <span class="btn-icon">📚</span>
+                    Aprender Lógica Difusa
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <!-- ═══════════════════════════════════════════════════════════════════════════ -->
+    <!-- MAIN CONTENT -->
+    <!-- ═══════════════════════════════════════════════════════════════════════════ -->
+    <main class="main-content">
+        <!-- Scenario Story Toast -->
+        <div id="scenario-story" class="scenario-story"></div>
+
+        <!-- ═══════════════════════════════════════════════════════════════════ -->
+        <!-- INPUT SECTION -->
+        <!-- ═══════════════════════════════════════════════════════════════════ -->
+        <section class="section section-inputs">
+            <div class="section-header">
+                <h2>📥 Variables de Entrada</h2>
+                <p>Ajusta los parámetros de la carga de ropa</p>
+            </div>
+
+            <div class="inputs-grid">
+                <!-- Nivel de Suciedad -->
+                <div class="input-card">
+                    <div class="input-header">
+                        <span class="input-icon">💩</span>
+                        <h3>Nivel de Suciedad</h3>
+                    </div>
+                    <div class="slider-container">
+                        <input type="range" id="slider-suciedad" class="control-slider" 
+                               min="0" max="100" value="50" step="1">
+                        <div class="slider-labels">
+                            <span>Limpia</span>
+                            <span id="value-suciedad" class="current-value">50%</span>
+                            <span>Muy sucia</span>
+                        </div>
+                    </div>
+                    <canvas id="chart-suciedad" width="300" height="150" class="membership-chart"></canvas>
+                    <div class="fuzzification-bars">
+                        <div class="fuzz-bar-item">
+                            <span class="fuzz-label">Bajo</span>
+                            <div class="fuzz-bar-bg"><div class="fuzz-bar bajo" id="fuzz-suciedad-bajo"></div></div>
+                        </div>
+                        <div class="fuzz-bar-item">
+                            <span class="fuzz-label">Medio</span>
+                            <div class="fuzz-bar-bg"><div class="fuzz-bar medio" id="fuzz-suciedad-medio"></div></div>
+                        </div>
+                        <div class="fuzz-bar-item">
+                            <span class="fuzz-label">Alto</span>
+                            <div class="fuzz-bar-bg"><div class="fuzz-bar alto" id="fuzz-suciedad-alto"></div></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Cantidad de Ropa -->
+                <div class="input-card">
+                    <div class="input-header">
+                        <span class="input-icon">👕</span>
+                        <h3>Cantidad de Ropa</h3>
+                    </div>
+                    <div class="slider-container">
+                        <input type="range" id="slider-cantidad" class="control-slider" 
+                               min="0" max="10" value="5" step="0.5">
+                        <div class="slider-labels">
+                            <span>Poca</span>
+                            <span id="value-cantidad" class="current-value">5.0 kg</span>
+                            <span>Mucha</span>
+                        </div>
+                    </div>
+                    <canvas id="chart-cantidad" width="300" height="150" class="membership-chart"></canvas>
+                    <div class="fuzzification-bars">
+                        <div class="fuzz-bar-item">
+                            <span class="fuzz-label">Poca</span>
+                            <div class="fuzz-bar-bg"><div class="fuzz-bar bajo" id="fuzz-cantidad-poca"></div></div>
+                        </div>
+                        <div class="fuzz-bar-item">
+                            <span class="fuzz-label">Normal</span>
+                            <div class="fuzz-bar-bg"><div class="fuzz-bar medio" id="fuzz-cantidad-normal"></div></div>
+                        </div>
+                        <div class="fuzz-bar-item">
+                            <span class="fuzz-label">Mucha</span>
+                            <div class="fuzz-bar-bg"><div class="fuzz-bar alto" id="fuzz-cantidad-mucha"></div></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tipo de Tela -->
+                <div class="input-card">
+                    <div class="input-header">
+                        <span class="input-icon">🧵</span>
+                        <h3>Tipo de Tela</h3>
+                    </div>
+                    <div class="slider-container">
+                        <input type="range" id="slider-tipoTela" class="control-slider" 
+                               min="0" max="100" value="50" step="1">
+                        <div class="slider-labels">
+                            <span>Delicada</span>
+                            <span id="value-tipoTela" class="current-value">50%</span>
+                            <span>Pesada</span>
+                        </div>
+                    </div>
+                    <canvas id="chart-tipoTela" width="300" height="150" class="membership-chart"></canvas>
+                    <div class="fuzzification-bars">
+                        <div class="fuzz-bar-item">
+                            <span class="fuzz-label">Delicada</span>
+                            <div class="fuzz-bar-bg"><div class="fuzz-bar delicada" id="fuzz-tipoTela-delicada"></div></div>
+                        </div>
+                        <div class="fuzz-bar-item">
+                            <span class="fuzz-label">Normal</span>
+                            <div class="fuzz-bar-bg"><div class="fuzz-bar medio" id="fuzz-tipoTela-normal"></div></div>
+                        </div>
+                        <div class="fuzz-bar-item">
+                            <span class="fuzz-label">Pesada</span>
+                            <div class="fuzz-bar-bg"><div class="fuzz-bar pesada" id="fuzz-tipoTela-pesada"></div></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ═══════════════════════════════════════════════════════════════════ -->
+        <!-- SCENARIOS SECTION -->
+        <!-- ═══════════════════════════════════════════════════════════════════ -->
+        <section class="section section-scenarios">
+            <div class="section-header">
+                <h2>📖 Escenarios Prácticos</h2>
+                <p>Haz clic en un escenario para ver cómo la lavadora toma decisiones</p>
+            </div>
+            <div id="scenarios-container" class="scenarios-grid"></div>
+        </section>
+
+        <!-- ═══════════════════════════════════════════════════════════════════ -->
+        <!-- RULES SECTION -->
+        <!-- ═══════════════════════════════════════════════════════════════════ -->
+        <section class="section section-rules">
+            <div class="section-header">
+                <h2>⚙️ Reglas Difusas Activadas</h2>
+                <p id="rules-counter">0 reglas activadas</p>
+            </div>
+            <div id="activated-rules" class="rules-container"></div>
+        </section>
+
+        <!-- ═══════════════════════════════════════════════════════════════════ -->
+        <!-- OUTPUT SECTION -->
+        <!-- ═══════════════════════════════════════════════════════════════════ -->
+        <section class="section section-outputs">
+            <div class="section-header">
+                <h2>📤 Variables de Salida</h2>
+                <p>Resultados calculados por el sistema difuso</p>
+            </div>
+
+            <div class="outputs-grid">
+                <!-- Duración -->
+                <div class="output-card">
+                    <div class="output-header">
+                        <span class="output-icon">⏱️</span>
+                        <h3>Duración del Lavado</h3>
+                    </div>
+                    <div class="output-value-container">
+                        <span id="result-duracion" class="output-value">-- min</span>
+                        <div id="level-duracion" class="level-indicator" data-level="medium"></div>
+                    </div>
+                    <div class="output-bar-container">
+                        <div class="output-bar">
+                            <div id="bar-duracion" class="output-bar-fill duracion"></div>
+                        </div>
+                        <div class="output-bar-labels">
+                            <span>15 min</span>
+                            <span>90 min</span>
+                        </div>
+                    </div>
+                    <canvas id="chart-duracion" width="300" height="120" class="output-chart"></canvas>
+                </div>
+
+                <!-- Intensidad -->
+                <div class="output-card">
+                    <div class="output-header">
+                        <span class="output-icon">💪</span>
+                        <h3>Intensidad del Ciclo</h3>
+                    </div>
+                    <div class="output-value-container">
+                        <span id="result-intensidad" class="output-value">-- %</span>
+                        <div id="level-intensidad" class="level-indicator" data-level="medium"></div>
+                    </div>
+                    <div class="output-bar-container">
+                        <div class="output-bar">
+                            <div id="bar-intensidad" class="output-bar-fill intensidad"></div>
+                        </div>
+                        <div class="output-bar-labels">
+                            <span>Suave</span>
+                            <span>Intenso</span>
+                        </div>
+                    </div>
+                    <canvas id="chart-intensidad" width="300" height="120" class="output-chart"></canvas>
+                </div>
+
+                <!-- Agua -->
+                <div class="output-card">
+                    <div class="output-header">
+                        <span class="output-icon">💧</span>
+                        <h3>Cantidad de Agua</h3>
+                    </div>
+                    <div class="output-value-container">
+                        <span id="result-agua" class="output-value">-- L</span>
+                        <div id="level-agua" class="level-indicator" data-level="medium"></div>
+                    </div>
+                    <div class="output-bar-container">
+                        <div class="output-bar">
+                            <div id="bar-agua" class="output-bar-fill agua"></div>
+                        </div>
+                        <div class="output-bar-labels">
+                            <span>20 L</span>
+                            <span>80 L</span>
+                        </div>
+                    </div>
+                    <canvas id="chart-agua" width="300" height="120" class="output-chart"></canvas>
+                </div>
+            </div>
+        </section>
+
+        <!-- ═══════════════════════════════════════════════════════════════════ -->
+        <!-- WASHER ANIMATION SECTION -->
+        <!-- ═══════════════════════════════════════════════════════════════════ -->
+        <section class="section section-washer">
+            <div class="section-header">
+                <h2>🌀 Simulación de Lavado</h2>
+                <p>Observa cómo funciona el ciclo de lavado</p>
+            </div>
+            
+            <div class="washer-container">
+                <div id="washer-animation" class="washer-animation"></div>
+                
+                <div class="washer-controls">
+                    <button id="start-cycle" class="btn-cycle btn-start">
+                        <span class="btn-icon">▶️</span>
+                        Iniciar Ciclo
+                    </button>
+                    <button id="stop-cycle" class="btn-cycle btn-stop" disabled>
+                        <span class="btn-icon">⏹️</span>
+                        Detener
+                    </button>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- ═══════════════════════════════════════════════════════════════════════════ -->
+    <!-- PEDAGOGICAL MODAL -->
+    <!-- ═══════════════════════════════════════════════════════════════════════════ -->
+    <div id="pedagogical-modal" class="modal">
+        <div class="modal-container">
+            <div class="modal-header">
+                <h2>📚 Aprende Lógica Difusa</h2>
+                <button class="modal-close">&times;</button>
+            </div>
+            <div class="modal-tabs">
+                <button class="tab-btn active" data-tab="intro">Introducción</button>
+                <button class="tab-btn" data-tab="sets">Conjuntos Difusos</button>
+                <button class="tab-btn" data-tab="inference">Inferencia</button>
+                <button class="tab-btn" data-tab="application">Aplicación</button>
+            </div>
+            <div class="modal-content-body"></div>
+        </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════════════════════════════════════ -->
+    <!-- FOOTER -->
+    <!-- ═══════════════════════════════════════════════════════════════════════════ -->
+    <footer class="main-footer">
+        <div class="footer-content">
+            <p>🎓 Proyecto Pedagógico de Lógica Difusa</p>
+            <p class="footer-note">Simulador educativo para comprender sistemas de control difuso</p>
+        </div>
+    </footer>
+
+    <!-- Scripts -->
+    <script src="js/fuzzy-engine.js"></script>
+    <script src="js/charts.js"></script>
+    <script src="js/animations.js"></script>
+    <script src="js/pedagogical-content.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>

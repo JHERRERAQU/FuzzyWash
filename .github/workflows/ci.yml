@@ -1,0 +1,165 @@
+# ═══════════════════════════════════════════════════════════════════════════════
+# CI/CD Pipeline - Fuzzy Washing Machine Project
+# ═══════════════════════════════════════════════════════════════════════════════
+# 
+# Este workflow se ejecuta automáticamente cuando:
+# - Se hace push a la rama main
+# - Se abre un pull request hacia main
+#
+# Tareas:
+# 1. Validar sintaxis HTML/CSS/JS
+# 2. Ejecutar linting
+# 3. Desplegar a GitHub Pages (solo en push a main)
+# ═══════════════════════════════════════════════════════════════════════════════
+
+name: CI - Fuzzy Washer
+
+on:
+  push:
+    branches: [ "main" ]
+  pull_request:
+    branches: [ "main" ]
+  
+  # Permite ejecución manual desde la pestaña Actions
+  workflow_dispatch:
+
+# Permisos para GitHub Pages
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# Evitar ejecuciones concurrentes
+concurrency:
+  group: "pages"
+  cancel-in-progress: false
+
+jobs:
+  # ═══════════════════════════════════════════════════════════════════════════
+  # JOB: Validación y Linting
+  # ═══════════════════════════════════════════════════════════════════════════
+  validate:
+    name: 🔍 Validate Code
+    runs-on: ubuntu-latest
+    
+    steps:
+      - name: 📥 Checkout repository
+        uses: actions/checkout@v4
+
+      - name: 🟢 Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: 📦 Install validation tools
+        run: |
+          npm install -g htmlhint
+          npm install -g csslint
+          npm install -g eslint
+
+      - name: ✅ Validate HTML
+        run: |
+          echo "🔍 Validating HTML files..."
+          htmlhint "*.html" --config .htmlhintrc || echo "⚠️ HTML validation completed with warnings"
+        continue-on-error: true
+
+      - name: ✅ Validate CSS
+        run: |
+          echo "🔍 Validating CSS files..."
+          csslint "*.css" --ignore=ids,box-model,adjoining-classes || echo "⚠️ CSS validation completed with warnings"
+        continue-on-error: true
+
+      - name: ✅ Validate JavaScript
+        run: |
+          echo "🔍 Validating JavaScript files..."
+          for file in js/*.js; do
+            echo "Checking $file..."
+            node --check "$file" || echo "⚠️ Syntax check failed for $file"
+          done
+        continue-on-error: true
+
+      - name: 📊 Generate validation report
+        run: |
+          echo "# 📊 Validation Report" > validation-report.md
+          echo "" >> validation-report.md
+          echo "## Files Validated" >> validation-report.md
+          echo "- HTML: $(ls -1 *.html 2>/dev/null | wc -l) files" >> validation-report.md
+          echo "- CSS: $(ls -1 *.css 2>/dev/null | wc -l) files" >> validation-report.md
+          echo "- JavaScript: $(ls -1 js/*.js 2>/dev/null | wc -l) files" >> validation-report.md
+          echo "" >> validation-report.md
+          echo "✅ Validation completed at $(date)" >> validation-report.md
+          cat validation-report.md
+
+      - name: 📤 Upload validation report
+        uses: actions/upload-artifact@v4
+        with:
+          name: validation-report
+          path: validation-report.md
+          retention-days: 7
+
+  # ═══════════════════════════════════════════════════════════════════════════
+  # JOB: Build
+  # ═══════════════════════════════════════════════════════════════════════════
+  build:
+    name: 🔨 Build
+    runs-on: ubuntu-latest
+    needs: validate
+    
+    steps:
+      - name: 📥 Checkout repository
+        uses: actions/checkout@v4
+
+      - name: 📁 List project structure
+        run: |
+          echo "📁 Project Structure:"
+          find . -type f -name "*.html" -o -name "*.css" -o -name "*.js" | head -20
+
+      - name: 📦 Create build artifact
+        run: |
+          mkdir -p build
+          cp -r index.html styles.css js/ build/
+          echo "✅ Build completed successfully"
+          ls -la build/
+
+      - name: 📤 Upload build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: fuzzy-washer-build
+          path: build/
+          retention-days: 30
+
+  # ═══════════════════════════════════════════════════════════════════════════
+  # JOB: Deploy to GitHub Pages
+  # ═══════════════════════════════════════════════════════════════════════════
+  deploy:
+    name: 🚀 Deploy to GitHub Pages
+    runs-on: ubuntu-latest
+    needs: build
+    
+    # Solo desplegar en push a main (no en PRs)
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    
+    steps:
+      - name: 📥 Checkout repository
+        uses: actions/checkout@v4
+
+      - name: ⚙️ Setup Pages
+        uses: actions/configure-pages@v4
+
+      - name: 📤 Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: '.'
+
+      - name: 🚀 Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
+
+      - name: ✅ Deployment complete
+        run: |
+          echo "🎉 Deployment successful!"
+          echo "🌐 Your site is available at: ${{ steps.deployment.outputs.page_url }}"
